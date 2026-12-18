@@ -1,0 +1,11 @@
+package com.example.salat_alert;
+import android.app.*;import android.os.*;import android.graphics.Color;import android.view.*;import android.widget.*;import java.util.*;import java.text.*;
+public class MainActivity extends Activity{
+String[] n={"ফজর","যোহর","আসর","মাগরিব","এশা"};int[] h={5,12,15,17,18},m={12,0,35,15,35};TextView next,cd;Handler handler=new Handler();
+public void onCreate(Bundle b){super.onCreate(b);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(18,22,18,18);l.setBackgroundColor(0xffe8f5e9);
+TextView head=new TextView(this);head.setText("🕌 Salat Alert\nখুলনা, বাংলাদেশ\n"+new SimpleDateFormat("EEEE, dd MMMM yyyy",new Locale("bn","BD")).format(new Date()));head.setTextColor(-1);head.setTextSize(22);head.setGravity(17);head.setPadding(10,25,10,25);head.setBackgroundColor(0xff0b6e4f);l.addView(head);
+next=new TextView(this);next.setTextSize(25);next.setTextColor(0xff0b6e4f);next.setGravity(17);l.addView(next);cd=new TextView(this);cd.setTextSize(21);cd.setTextColor(Color.RED);cd.setGravity(17);l.addView(cd);
+for(int i=0;i<5;i++){final int x=i;Button b1=new Button(this);b1.setText(n[i]+"  •  "+String.format("%02d:%02d",h[i],m[i]));b1.setAllCaps(false);b1.setOnClickListener(v->new AlertDialog.Builder(this).setTitle(n[x]).setMessage("হানাফি নিয়মে নামাজের বিস্তারিত নির্দেশিকা পরবর্তী সংস্করণে যুক্ত হবে।").setPositiveButton("বন্ধ",null).show());l.addView(b1);}
+TextView warn=new TextView(this);warn.setText("নমুনা সময়: স্থানীয় নামাজের সময়সূচি দিয়ে যাচাই করুন।");l.addView(warn);ScrollView s=new ScrollView(this);s.addView(l);setContentView(s);Runnable r=new Runnable(){public void run(){tick();handler.postDelayed(this,1000);}};handler.post(r);}
+void tick(){Calendar now=Calendar.getInstance(),t=null;int ix=0;for(int i=0;i<5;i++){Calendar c=Calendar.getInstance();c.set(Calendar.HOUR_OF_DAY,h[i]);c.set(Calendar.MINUTE,m[i]);c.set(Calendar.SECOND,0);if(c.after(now)){t=c;ix=i;break;}}if(t==null){t=Calendar.getInstance();t.add(Calendar.DATE,1);t.set(Calendar.HOUR_OF_DAY,h[0]);t.set(Calendar.MINUTE,m[0]);t.set(Calendar.SECOND,0);}long s=(t.getTimeInMillis()-now.getTimeInMillis())/1000;next.setText("পরবর্তী নামাজ: "+n[ix]);cd.setText(String.format("%02d ঘণ্টা %02d মিনিট %02d সেকেন্ড বাকি",s/3600,(s%3600)/60,s%60));}
+}
